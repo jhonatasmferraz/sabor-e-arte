@@ -364,11 +364,30 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   position: relative;
   overflow: hidden;
 }
+.menu-card-img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform .4s ease;
+  z-index: 0;
+}
+.menu-card:hover .menu-card-img img {
+  transform: scale(1.06);
+}
 .menu-card-img::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(0,0,0,.1), transparent);
+  background: linear-gradient(to top, rgba(0,0,0,.22), transparent 60%);
+  z-index: 1;
+  pointer-events: none;
+}
+.card-emoji-fallback {
+  position: relative;
+  z-index: 1;
 }
 .menu-badge-tag {
   position: absolute;
@@ -379,7 +398,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   border-radius: 50px;
   font-size: .72rem;
   font-weight: 700;
-  z-index: 1;
+  z-index: 2;
 }
 .menu-card-body { padding: 1.25rem; }
 .menu-card-body h3 { font-size: 1.1rem; margin-bottom: .4rem; }
