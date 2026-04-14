@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sabor & Arte — Restaurante & Delivery</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#c0392b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sabor & Arte" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png" />
+  <link rel="apple-touch-icon" sizes="144x144" href="icons/icon-144.png" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+
+  <!-- SEO / Open Graph -->
+  <meta name="description" content="Comida de verdade, sabor que abraça. Delivery rápido ou retire no local. Pizzas, hambúrgueres, pratos executivos e muito mais." />
+  <meta property="og:title" content="Sabor & Arte — Restaurante & Delivery" />
+  <meta property="og:description" content="Delivery em até 40 min. Pizzas, hambúrgueres artesanais, massas e muito mais." />
+  <meta property="og:type" content="restaurant" />
+  <meta property="og:locale" content="pt_BR" />
+
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ===== BANNER PWA INSTALL ===== -->
+  <div class="pwa-banner" id="pwaBanner" hidden>
+    <div class="pwa-banner-icon">🍽️</div>
+    <div class="pwa-banner-text">
+      <strong>Instale nosso App!</strong>
+      <span>Pedidos rápidos, notificações de delivery e acesso offline.</span>
+    </div>
+    <button class="pwa-install-btn" id="pwaInstallBtn">Instalar</button>
+    <button class="pwa-close-btn" id="pwaCancelBtn" aria-label="Fechar">✕</button>
+  </div>
+
+  <!-- ===== NAVBAR ===== -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="logo">
+        <span class="logo-icon">🍽️</span>
+        <span class="logo-text">Sabor <em>&</em> Arte</span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#home">Início</a>
+        <a href="#menu">Cardápio</a>
+        <a href="#sobre">Sobre</a>
+        <a href="#depoimentos">Avaliações</a>
+        <a href="#contato">Contato</a>
+      </nav>
+      <div class="nav-right">
+        <button class="cart-btn" id="cartBtn" aria-label="Carrinho">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+          <span class="cart-count" id="cartCount" hidden>0</span>
+        </button>
+        <button class="hamburger" id="hamburger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== BACKDROP ===== -->
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- ===== CART SIDEBAR ===== -->
+  <aside class="cart-sidebar" id="cartSidebar" aria-label="Carrinho de compras">
+    <div class="cart-header">
+      <h2>🛒 Meu Pedido</h2>
+      <button class="cart-close" id="cartClose" aria-label="Fechar carrinho">✕</button>
+    </div>
+
+    <!-- Empty state -->
+    <div class="cart-empty" id="cartEmpty">
+      <div class="cart-empty-icon">🍽️</div>
+      <p>Seu carrinho está vazio</p>
+      <span>Adicione itens do cardápio para começar!</span>
+      <button class="btn btn-primary" id="cartGoMenu">Ver Cardápio</button>
+    </div>
+
+    <!-- Items list -->
+    <div class="cart-items" id="cartItems"></div>
+
+    <!-- Footer with totals -->
+    <div class="cart-footer" id="cartFooter" hidden>
+      <div class="cart-delivery-type">
+        <span class="cart-label">Tipo de entrega</span>
+        <div class="delivery-toggle">
+          <button class="dtoggle active" id="btnDelivery" data-type="delivery">🛵 Delivery</button>
+          <button class="dtoggle" id="btnRetirada" data-type="retirada">🏠 Retirar</button>
+        </div>
+      </div>
+
+      <div class="cart-totals">
+        <div class="cart-row">
+          <span>Subtotal</span>
+          <span id="cartSubtotal">R$ 0,00</span>
+        </div>
+        <div class="cart-row" id="rowTaxa">
+          <span>Taxa de entrega</span>
+          <span id="cartTaxa">R$ 5,00</span>
+        </div>
+        <div class="cart-row total">
+          <span>Total</span>
+          <strong id="cartTotal">R$ 0,00</strong>
+        </div>
+      </div>
+
+      <div class="cart-coupon">
+        <input type="text" id="couponInput" placeholder="Código de cupom" />
+        <button id="couponBtn">Aplicar</button>
+        <div class="coupon-msg" id="couponMsg"></div>
+      </div>
+
+      <button class="btn btn-primary btn-full btn-checkout" id="checkoutBtn">
+        Finalizar Pedido →
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===== CHECKOUT MODAL ===== -->
+  <div class="checkout-modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+    <div class="checkout-inner">
+      <div class="checkout-header">
+        <button class="checkout-back" id="checkoutBack" aria-label="Voltar">← Voltar</button>
+        <h2 id="checkoutTitle">Finalizar Pedido</h2>
+        <button class="checkout-close" id="checkoutClose" aria-label="Fechar">✕</button>
+      </div>
+
+      <!-- Steps indicator -->
+      <div class="checkout-steps">
+        <div class="cstep active" data-step="1"><span>1</span> Dados</div>
+        <div class="cstep-line"></div>
+        <div class="cstep" data-step="2"><span>2</span> Entrega</div>
+        <div class="cstep-line"></div>
+        <div class="cstep" data-step="3"><span>3</span> Pagamento</div>
+      </div>
+
+      <form id="checkoutForm" novalidate>
+
+        <!-- STEP 1 — Dados pessoais -->
+        <div class="checkout-step" id="step1">
+          <h3>Seus dados</h3>
+          <div class="cf-group">
+            <label for="cfNome">Nome completo *</label>
+            <input type="text" id="cfNome" placeholder="João da Silva" required />
+          </div>
+          <div class="cf-row">
+            <div class="cf-group">
+              <label for="cfTel">WhatsApp / Telefone *</label>
+              <input type="tel" id="cfTel" placeholder="(11) 99999-9999" required />
+            </div>
+            <div class="cf-group">
+              <label for="cfEmail">E-mail (opcional)</label>
+              <input type="email" id="cfEmail" placeholder="seu@email.com" />
+            </div>
+          </div>
+          <div class="cf-group">
+            <label for="cfObs">Observações gerais (alergias, etc.)</label>
+            <textarea id="cfObs" rows="2" placeholder="Ex: sem cebola, alergia a amendoim..."></textarea>
+          </div>
+          <button type="button" class="btn btn-primary btn-full" id="step1Next">Continuar →</button>
+        </div>
+
+        <!-- STEP 2 — Entrega -->
+        <div class="checkout-step" id="step2" hidden>
+          <h3>Endereço de entrega</h3>
+
+          <div class="delivery-mode-info" id="deliveryModeInfo">
+            <div class="dmi-delivery" id="dmiDelivery">
+              <div class="cf-row">
+                <div class="cf-group" style="flex:2">
+                  <label for="cfRua">Rua / Avenida *</label>
+                  <input type="text" id="cfRua" placeholder="Rua das Flores" />
+                </div>
+                <div class="cf-group" style="flex:1">
+                  <label for="cfNum">Número *</label>
+                  <input type="text" id="cfNum" placeholder="123" />
+                </div>
+              </div>
+              <div class="cf-row">
+                <div class="cf-group">
+                  <label for="cfComp">Complemento</label>
+                  <input type="text" id="cfComp" placeholder="Apto 4B, Bloco 2..." />
+                </div>
+                <div class="cf-group">
+                  <label for="cfBairro">Bairro *</label>
+                  <input type="text" id="cfBairro" placeholder="Centro" />
+                </div>
+              </div>
+              <div class="cf-row">
+                <div class="cf-group">
+                  <label for="cfCidade">Cidade *</label>
+                  <input type="text" id="cfCidade" placeholder="São Paulo" />
+                </div>
+                <div class="cf-group">
+                  <label for="cfCep">CEP</label>
+                  <input type="text" id="cfCep" placeholder="01001-000" maxlength="9" />
+                </div>
+              </div>
+              <div class="delivery-estimate">
+                <span>⏱️</span>
+                <div>
+                  <strong>Tempo estimado de entrega</strong>
+                  <span>30 – 50 minutos após confirmação</span>
+                </div>
+              </div>
+            </div>
+            <div class="dmi-retirada" id="dmiRetirada" hidden>
+              <div class="retirada-info">
+                <div class="ri-icon">📍</div>
+                <div>
+                  <strong>Retire no endereço:</strong>
+                  <p>Rua das Flores, 123 — Centro, São Paulo</p>
+                  <p>Tempo estimado: <strong>15 – 25 minutos</strong></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cf-btns">
+            <button type="button" class="btn btn-outline-dark" id="step2Back">← Voltar</button>
+            <button type="button" class="btn btn-primary" id="step2Next">Continuar →</button>
+          </div>
+        </div>
+
+        <!-- STEP 3 — Pagamento -->
+        <div class="checkout-step" id="step3" hidden>
+          <h3>Forma de pagamento</h3>
+
+          <div class="payment-grid">
+            <label class="payment-opt">
+              <input type="radio" name="payment" value="pix" checked />
+              <div class="payment-card">
+                <span class="payment-icon">💠</span>
+                <strong>Pix</strong>
+                <small>Aprovação imediata</small>
+              </div>
+            </label>
+            <label class="payment-opt">
+              <input type="radio" name="payment" value="credito" />
+              <div class="payment-card">
+                <span class="payment-icon">💳</span>
+                <strong>Cartão de Crédito</strong>
+                <small>Até 12x sem juros</small>
+              </div>
+            </label>
+            <label class="payment-opt">
+              <input type="radio" name="payment" value="debito" />
+              <div class="payment-card">
+                <span class="payment-icon">💳</span>
+                <strong>Cartão de Débito</strong>
+                <small>Na entrega ou no salão</small>
+              </div>
+            </label>
+            <label class="payment-opt">
+              <input type="radio" name="payment" value="dinheiro" />
+              <div class="payment-card">
+                <span class="payment-icon">💵</span>
+                <strong>Dinheiro</strong>
+                <small>Troco se necessário</small>
+              </div>
+            </label>
+          </div>
+
+          <!-- Troco (só aparece se dinheiro) -->
+          <div class="troco-group" id="trocoGroup" hidden>
+            <label for="cfTroco">Troco para quanto?</label>
+            <input type="text" id="cfTroco" placeholder="Ex: R$ 100,00" />
+          </div>
+
+          <!-- Resumo final -->
+          <div class="checkout-summary" id="checkoutSummary"></div>
+
+          <div class="cf-btns">
+            <button type="button" class="btn btn-outline-dark" id="step3Back">← Voltar</button>
+            <button type="submit" class="btn btn-primary" id="submitOrder">
+              <span>✅ Confirmar Pedido</span>
+            </button>
+          </div>
+        </div>
+
+      </form>
+
+      <!-- SUCCESS STATE -->
+      <div class="checkout-success" id="checkoutSuccess" hidden>
+        <div class="success-anim">✅</div>
+        <h3>Pedido confirmado!</h3>
+        <p>Você será redirecionado ao WhatsApp para finalizar com nossa equipe.</p>
+        <div class="success-order-num" id="successOrderNum"></div>
+        <button class="btn btn-primary" id="successWhatsapp">Abrir WhatsApp 💬</button>
+        <button class="btn btn-outline-dark" id="successClose">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="home">
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+      <span class="badge">Aberto agora · Delivery em até 40 min</span>
+      <h1>Comida de verdade,<br /><em>sabor que abraça.</em></h1>
+      <p>Pratos artesanais preparados com ingredientes frescos e muito amor. Delivery rápido ou retire no local.</p>
+      <div class="hero-actions">
+        <a href="#pedido" class="btn btn-primary btn-lg">Fazer Pedido</a>
+        <a href="#menu" class="btn btn-outline btn-lg">Ver Cardápio</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><strong>4.9★</strong><span>Avaliação</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><strong>+8k</strong><span>Clientes</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><strong>30min</strong><span>Delivery</span></div>
+      </div>
+    </div>
+    <div class="hero-scroll-hint">
+      <span>Rolar</span>
+      <div class="scroll-arrow"></div>
+    </div>
+  </section>
+
+  <!-- ===== FEATURES ===== -->
+  <section class="features">
+    <div class="container features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🚀</div>
+        <h3>Entrega Rápida</h3>
+        <p>Delivery em até 40 minutos na sua região, quentinho e seguro.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🥗</div>
+        <h3>Ingredientes Frescos</h3>
+        <p>Parceiros locais garantem produtos frescos todos os dias.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">👨‍🍳</div>
+        <h3>Chef Premiado</h3>
+        <p>Receitas exclusivas criadas pelo nosso chef com 15 anos de experiência.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💳</div>
+        <h3>Pague Fácil</h3>
+        <p>Pix, cartão de crédito, débito ou dinheiro. Escolha como preferir.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MENU ===== -->
+  <section class="menu-section" id="menu">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">Nosso Cardápio</span>
+        <h2>Escolha o seu favorito</h2>
+        <p>Pratos preparados na hora com ingredientes selecionados</p>
+      </div>
+
+      <div class="menu-tabs">
+        <button class="tab active" data-category="pizzas">🍕 Pizzas</button>
+        <button class="tab" data-category="hamburgueres">🍔 Hambúrgueres</button>
+        <button class="tab" data-category="entradas">Entradas</button>
+        <button class="tab" data-category="pratos">Pratos Principais</button>
+        <button class="tab" data-category="massas">Massas</button>
+        <button class="tab" data-category="sobremesas">Sobremesas</button>
+        <button class="tab" data-category="bebidas">Bebidas</button>
+      </div>
+
+      <div class="menu-grid" id="menuGrid">
+        <!-- Gerado pelo JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SOBRE ===== -->
+  <section class="sobre-section" id="sobre">
+    <div class="container sobre-inner">
+      <div class="sobre-image">
+        <div class="image-placeholder">
+          <div class="chef-illustration">👨‍🍳</div>
+          <div class="plate-decoration">🍽️</div>
+        </div>
+        <div class="sobre-badge-float">
+          <strong>15+</strong>
+          <span>Anos de tradição</span>
+        </div>
+      </div>
+      <div class="sobre-text">
+        <span class="section-badge">Nossa História</span>
+        <h2>Uma paixão que virou tradição</h2>
+        <p>Fundado em 2009 pelo Chef Ricardo Alves, o Sabor & Arte nasceu de um sonho simples: levar comida de verdade para a mesa das famílias. Hoje, somos referência em culinária contemporânea brasileira.</p>
+        <p>Cada prato conta uma história. Cada ingrediente é escolhido com cuidado. Cada refeição é uma experiência que queremos que você lembre.</p>
+        <ul class="sobre-list">
+          <li>✅ Ingredientes 100% naturais e sem conservantes</li>
+          <li>✅ Cardápio rotativo com pratos sazonais</li>
+          <li>✅ Opções vegetarianas e veganas</li>
+          <li>✅ Embalagens sustentáveis para delivery</li>
+        </ul>
+        <a href="#pedido" class="btn btn-primary">Experimente Hoje</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DELIVERY BANNER ===== -->
+  <section class="delivery-banner">
+    <div class="container delivery-inner">
+      <div class="delivery-text">
+        <h2>Delivery direto pra você</h2>
+        <p>Sem taxa de entrega no primeiro pedido. Use o código <strong>PRIMEIRODELIVERY</strong></p>
+        <div class="delivery-steps">
+          <div class="step"><span>1</span>Escolha os pratos</div>
+          <div class="step-arrow">→</div>
+          <div class="step"><span>2</span>Faça o pedido</div>
+          <div class="step-arrow">→</div>
+          <div class="step"><span>3</span>Receba em casa</div>
+        </div>
+      </div>
+      <div class="delivery-apps">
+        <p>Também disponível em:</p>
+        <div class="app-badges">
+          <div class="app-badge">🛵 iFood</div>
+          <div class="app-badge">🟠 Rappi</div>
+          <div class="app-badge">📱 App Próprio</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DEPOIMENTOS ===== -->
+  <section class="depoimentos-section" id="depoimentos">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">Avaliações</span>
+        <h2>O que nossos clientes dizem</h2>
+      </div>
+      <div class="depoimentos-grid">
+        <div class="depoimento-card">
+          <div class="stars">★★★★★</div>
+          <p>"Melhor delivery da cidade! A comida chega sempre quentinha e o sabor é incrível. Peço toda semana."</p>
+          <div class="author">
+            <div class="avatar">AM</div>
+            <div>
+              <strong>Ana Maria S.</strong>
+              <span>Cliente desde 2021</span>
+            </div>
+          </div>
+        </div>
+        <div class="depoimento-card featured">
+          <div class="stars">★★★★★</div>
+          <p>"O risoto de camarão é de outro nível. Já trouxe amigos algumas vezes e todos adoraram. Ambiente aconchegante e atendimento impecável."</p>
+          <div class="author">
+            <div class="avatar">JC</div>
+            <div>
+              <strong>João Carlos M.</strong>
+              <span>Cliente desde 2020</span>
+            </div>
+          </div>
+        </div>
+        <div class="depoimento-card">
+          <div class="stars">★★★★★</div>
+          <p>"Ingredientes frescos, porções generosas e preço justo. Finalmente um lugar que respeita o cliente!"</p>
+          <div class="author">
+            <div class="avatar">PL</div>
+            <div>
+              <strong>Patricia L.</strong>
+              <span>Cliente desde 2022</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PEDIDO / CTA ===== -->
+  <section class="pedido-section" id="pedido">
+    <div class="container pedido-inner">
+      <div class="section-header light">
+        <span class="section-badge light">Faça seu Pedido</span>
+        <h2>Pronto para saborear?</h2>
+        <p>Entre em contato ou peça diretamente pelo WhatsApp</p>
+      </div>
+      <div class="pedido-options">
+        <a href="https://wa.me/5511999999999?text=Olá!%20Gostaria%20de%20fazer%20um%20pedido." target="_blank" class="pedido-option whatsapp">
+          <div class="pedido-icon">💬</div>
+          <div>
+            <strong>WhatsApp</strong>
+            <span>Atendimento imediato</span>
+          </div>
+        </a>
+        <a href="tel:+5511999999999" class="pedido-option telefone">
+          <div class="pedido-icon">📞</div>
+          <div>
+            <strong>Ligar Agora</strong>
+            <span>(11) 99999-9999</span>
+          </div>
+        </a>
+        <div class="pedido-option horario">
+          <div class="pedido-icon">🕐</div>
+          <div>
+            <strong>Horário</strong>
+            <span>Seg–Dom: 11h às 23h</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CONTATO ===== -->
+  <section class="contato-section" id="contato">
+    <div class="container contato-inner">
+      <div class="contato-info">
+        <span class="section-badge">Contato</span>
+        <h2>Nos encontre</h2>
+        <div class="info-item">
+          <span class="info-icon">📍</span>
+          <div>
+            <strong>Endereço</strong>
+            <p>Rua das Flores, 123 — Centro<br />São Paulo, SP — CEP 01001-000</p>
+          </div>
+        </div>
+        <div class="info-item">
+          <span class="info-icon">📞</span>
+          <div>
+            <strong>Telefone / WhatsApp</strong>
+            <p>(11) 99999-9999</p>
+          </div>
+        </div>
+        <div class="info-item">
+          <span class="info-icon">🕐</span>
+          <div>
+            <strong>Horário de Funcionamento</strong>
+            <p>Segunda a Domingo<br />Salão: 11h00 – 22h00<br />Delivery: 11h00 – 23h00</p>
+          </div>
+        </div>
+        <div class="social-links">
+          <a href="#" class="social-link">📸 Instagram</a>
+          <a href="#" class="social-link">👍 Facebook</a>
+          <a href="#" class="social-link">🎵 TikTok</a>
+        </div>
+      </div>
+      <form class="contato-form" id="contatoForm">
+        <h3>Envie uma mensagem</h3>
+        <div class="form-group">
+          <label for="nome">Nome</label>
+          <input type="text" id="nome" placeholder="Seu nome completo" required />
+        </div>
+        <div class="form-group">
+          <label for="email">E-mail</label>
+          <input type="email" id="email" placeholder="seu@email.com" required />
+        </div>
+        <div class="form-group">
+          <label for="telefone">Telefone</label>
+          <input type="tel" id="telefone" placeholder="(11) 99999-9999" />
+        </div>
+        <div class="form-group">
+          <label for="mensagem">Mensagem</label>
+          <textarea id="mensagem" rows="4" placeholder="Como podemos ajudar?" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Enviar Mensagem</button>
+        <div class="form-success" id="formSuccess">Mensagem enviada! Retornaremos em breve. ✅</div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a href="#home" class="logo">
+          <span class="logo-icon">🍽️</span>
+          <span class="logo-text">Sabor <em>&</em> Arte</span>
+        </a>
+        <p>Comida de verdade, sabor que abraça.<br />Delivery ou no salão — você escolhe.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Navegação</h4>
+        <a href="#home">Início</a>
+        <a href="#menu">Cardápio</a>
+        <a href="#sobre">Sobre</a>
+        <a href="#depoimentos">Avaliações</a>
+        <a href="#contato">Contato</a>
+      </div>
+      <div class="footer-links">
+        <h4>Delivery</h4>
+        <a href="#">iFood</a>
+        <a href="#">Rappi</a>
+        <a href="#">App Próprio</a>
+        <a href="#">WhatsApp</a>
+      </div>
+      <div class="footer-links">
+        <h4>Informações</h4>
+        <a href="#">Política de Privacidade</a>
+        <a href="#">Termos de Uso</a>
+        <a href="#">Trabalhe Conosco</a>
+        <a href="#">Franquias</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        <p>© 2024 Sabor & Arte. Todos os direitos reservados.</p>
+        <p>Feito com ❤️ em São Paulo</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Botão flutuante WhatsApp -->
+  <a href="https://wa.me/5511999999999?text=Olá!%20Gostaria%20de%20fazer%20um%20pedido." target="_blank" class="whatsapp-float" aria-label="WhatsApp">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  </a>
+
+  <script src="script.js"></script>
+  <script>
+    // Registrar Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then(reg => console.log('[PWA] SW registrado:', reg.scope))
+          .catch(err => console.warn('[PWA] SW falhou:', err));
+      });
+    }
+  </script>
+</body>
+</html>

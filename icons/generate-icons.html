@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head><title>Icon Generator</title></head>
+<body>
+<p>Abra este arquivo no navegador e os ícones serão gerados automaticamente.</p>
+<canvas id="c"></canvas>
+<div id="links"></div>
+<script>
+const sizes = [72, 96, 128, 144, 152, 192, 384, 512];
+const links = document.getElementById('links');
+
+function drawIcon(size) {
+  const c = document.getElementById('c');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  const r = size * 0.195; // corner radius
+
+  // Background rounded rect
+  ctx.beginPath();
+  ctx.moveTo(r, 0);
+  ctx.lineTo(size - r, 0);
+  ctx.quadraticCurveTo(size, 0, size, r);
+  ctx.lineTo(size, size - r);
+  ctx.quadraticCurveTo(size, size, size - r, size);
+  ctx.lineTo(r, size);
+  ctx.quadraticCurveTo(0, size, 0, size - r);
+  ctx.lineTo(0, r);
+  ctx.quadraticCurveTo(0, 0, r, 0);
+  ctx.closePath();
+  ctx.fillStyle = '#c0392b';
+  ctx.fill();
+
+  const cx = size / 2, cy = size / 2;
+  const scale = size / 512;
+
+  // Outer plate ring
+  ctx.beginPath();
+  ctx.arc(cx, cy, 180 * scale, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, 150 * scale, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.08)';
+  ctx.fill();
+
+  // Fork left side
+  ctx.fillStyle = 'white';
+  const fw = 14 * scale, fh = 90 * scale;
+  const fx = (165 - 7) * scale, fy = 130 * scale;
+  roundRect(ctx, fx, fy, fw, fh, 7 * scale);
+  ctx.fill();
+
+  // Fork tines left
+  roundRect(ctx, (155 - 4) * scale, 130 * scale, 8 * scale, 45 * scale, 4 * scale);
+  ctx.fill();
+  roundRect(ctx, (175 - 4) * scale, 130 * scale, 8 * scale, 45 * scale, 4 * scale);
+  ctx.fill();
+
+  // Fork handle
+  roundRect(ctx, fx, 220 * scale, fw, 160 * scale, 7 * scale);
+  ctx.fill();
+
+  // Knife
+  roundRect(ctx, (333 - 7) * scale, 130 * scale, 14 * scale, 250 * scale, 7 * scale);
+  ctx.fill();
+
+  // Plate
+  ctx.beginPath();
+  ctx.arc(cx, 268 * scale, 90 * scale, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.15)';
+  ctx.fill();
+  ctx.strokeStyle = 'white';
+  ctx.lineWidth = 6 * scale;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(cx, 268 * scale, 60 * scale, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.1)';
+  ctx.fill();
+
+  // Steam
+  [235, 256, 277].forEach((x, i) => {
+    ctx.beginPath();
+    ctx.arc(x * scale, (195 + (i === 1 ? -15 : 0)) * scale, 8 * scale, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+    ctx.fill();
+  });
+
+  return c.toDataURL('image/png');
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+sizes.forEach(size => {
+  const dataUrl = drawIcon(size);
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = `icon-${size}.png`;
+  a.textContent = `Baixar icon-${size}.png`;
+  a.style.display = 'block';
+  a.style.margin = '8px 0';
+  links.appendChild(a);
+});
+
+document.querySelector('p').textContent = 'Clique nos links abaixo para baixar cada ícone e mova-os para a pasta icons/:';
+</script>
+</body>
+</html>
